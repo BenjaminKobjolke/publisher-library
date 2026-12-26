@@ -1,0 +1,23 @@
+{
+  "log_level": "all",
+  "fail_on": "warning",
+  "global_exclude_paths": [".venv", "tickets", "tmp", "graphify-out", "code_analysis_results"],
+  "max_lines_per_file": {
+    "enabled": true,
+    "warning": 300,
+    "error": 500
+  },
+  "pmd_duplicates": {
+    "enabled": true,
+    "minimum_tokens": 100,
+    "exclude_patterns": {
+      "python": [".venv/**", "tickets/**", "tmp/**", "graphify-out/**", "code_analysis_results/**"]
+    }
+  },
+  "ruff_analyze": {
+    "enabled": true,
+    "select": ["E", "F", "I", "W", "UP", "B", "SIM"],
+    "ignore": [],
+    "exclude_patterns": [".venv/**", "tickets/**", "tmp/**", "graphify-out/**", "code_analysis_results/**"]
+  }
+}
