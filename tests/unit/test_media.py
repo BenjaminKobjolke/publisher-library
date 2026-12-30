@@ -3,7 +3,16 @@ from pathlib import Path
 
 import pytest
 
-from publisher_library import PublishError, check_files, check_format, check_size, hash_file, is_video, list_media
+from publisher_library import (
+    PublishError,
+    check_files,
+    check_format,
+    check_size,
+    hash_file,
+    is_video,
+    list_media,
+    read_caption,
+)
 
 
 def _make_files(folder: Path, *names: str) -> None:
@@ -43,6 +52,22 @@ def test_empty_or_missing_folder_is_an_error(tmp_path: Path) -> None:
         list_media(tmp_path, {".txt"})
     with pytest.raises(PublishError, match="Not a file or folder"):
         list_media(tmp_path / "missing")
+
+
+def test_first_caption_file_is_read(tmp_path: Path) -> None:
+    video = tmp_path / "1.v2.mp4"
+    suffixes = (".app.txt", ".txt")
+    assert read_caption(video, suffixes) is None
+    (tmp_path / "1.v2.txt").write_text("\n Grüße 💚\nzwei \n", encoding="utf-8-sig")
+    assert read_caption(video, suffixes) == "Grüße 💚\nzwei"
+    (tmp_path / "1.v2.app.txt").touch()
+    assert read_caption(video, suffixes) == ""
+
+
+def test_caption_file_that_is_not_utf8_is_named(tmp_path: Path) -> None:
+    (tmp_path / "1.app.txt").write_bytes("Grüße".encode("latin-1"))
+    with pytest.raises(PublishError, match=r"^1\.app\.txt: the caption file is not UTF-8$"):
+        read_caption(tmp_path / "1.mp4", (".app.txt",))
 
 
 def test_all_bad_files_are_named(tmp_path: Path) -> None:

@@ -4,6 +4,7 @@ from collections.abc import Iterable
 from datetime import datetime
 from typing import TypeVar
 
+from publisher_library.constants import CAPTION_PREVIEW_CHARS
 from publisher_library.errors import PublishError
 
 Key = TypeVar("Key")
@@ -38,7 +39,9 @@ def reject_repeats(files: Iterable[tuple[str, int | None]]) -> None:
         )
 
 
-def format_preview(name: str, expired_post_at: int | None, needs_shrinking: bool, *, again: bool) -> str:
+def format_preview(
+    name: str, expired_post_at: int | None, needs_shrinking: bool, *, again: bool, caption: str = ""
+) -> str:
     """Describe in a dry run what happens to a file that is not skipped."""
     repeated = expired_post_at is not None
     line = f"{'repeat' if repeated and not again else 'post'}  {name}"
@@ -46,4 +49,7 @@ def format_preview(name: str, expired_post_at: int | None, needs_shrinking: bool
         line += f"  (already posted on {format_local_time(expired_post_at)})"
     if needs_shrinking:
         line += "  (will be shrunk)"
+    if caption:
+        # Captions may have several lines; each file gets one.
+        line += f"  {' '.join(caption.split())[:CAPTION_PREVIEW_CHARS]}"
     return line

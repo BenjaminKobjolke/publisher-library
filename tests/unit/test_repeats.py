@@ -55,3 +55,8 @@ def test_all_repeats_are_named_with_their_date() -> None:
 )
 def test_preview(expired_post_at: int | None, needs_shrinking: bool, again: bool, expected: str) -> None:
     assert format_preview("1.mp4", expired_post_at, needs_shrinking, again=again) == expected
+
+
+def test_preview_shows_the_start_of_the_caption_on_one_line() -> None:
+    line = format_preview("1.mp4", None, True, again=False, caption="First line\n\nsecond line " + "x" * 40)
+    assert line == "post  1.mp4  (will be shrunk)  First line second line " + "x" * 17

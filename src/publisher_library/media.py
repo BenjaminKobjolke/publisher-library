@@ -1,4 +1,4 @@
-"""Find, check and hash the image and video files to publish."""
+"""Find, check and hash the image and video files to publish, and read their captions."""
 
 import hashlib
 from collections.abc import Callable, Collection, Iterable
@@ -41,6 +41,22 @@ def list_media(source: Path, ignored_suffixes: Collection[str] = ()) -> list[Pat
     if not paths:
         raise PublishError(f"No {', '.join(MEDIA_MIMETYPES)} files in {source}")
     return paths
+
+
+def read_caption(path: Path, suffixes: Iterable[str]) -> str | None:
+    """Return the text of the first caption file next to the file, or None when there is none.
+
+    A caption file has the name of the file with one of the suffixes, such as ".txt", instead of its own.
+    """
+    for suffix in suffixes:
+        caption_file = path.with_suffix(suffix)
+        if caption_file.is_file():
+            try:
+                # "-sig" also accepts the byte order mark that some Windows editors write.
+                return caption_file.read_text(encoding="utf-8-sig").strip()
+            except UnicodeDecodeError:
+                raise PublishError(f"{caption_file.name}: the caption file is not UTF-8") from None
+    return None
 
 
 def check_format(path: Path) -> None:
